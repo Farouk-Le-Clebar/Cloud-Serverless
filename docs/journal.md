@@ -194,6 +194,15 @@ Une entrée par tâche terminée, dans l'ordre chronologique. Sert à expliquer 
 - **Quoi** : branche `feature/9-access-stack` partie de `origin/main` (arborescence de Julien), commit signé avec `infra/access/`, `.gitignore` et `docs/journal.md`, PR « Closes #9 » à faire relire par Julien.
 - **Pourquoi** : le code qui a créé les accès IAM sur dev n'était que sur le poste d'Ilhan ; l'équipe doit le voir, le relire et repartir de la même version pour prd.
 - **Comment** : `git checkout -b feature/9-access-stack origin/main`, commit signé avec la clé SSH d'Ilhan, `git push -u origin feature/9-access-stack`, `gh pr create`.
-- **Vérifié** : voir la PR sur GitHub (statut « Verified » du commit et liste des fichiers).
+- **Vérifié** : PR [#67](https://github.com/Farouk-Le-Clebar/Cloud-Serverless/pull/67) ouverte, relecteur Julien ; le commit contient une signature SSH.
 - **Limites** : `infra/access/backends/prd.hcl` manque ; il sera ajouté par la personne qui a créé le compte prd, avec l'ID de ce compte.
 - **Questions possibles** : « Pourquoi le lock file est-il commité ? » → `.terraform.lock.hcl` fige la version du provider AWS : toute l'équipe et la CI utilisent exactement la même.
+
+### 19. Contexte du projet dans la documentation (10/12, Ilhan)
+
+- **Quoi** : `docs/contexte.md` (sujet, calendrier, notation, attendus, nos choix, risques, comptes, organisation, pièges, liens) et `docs/README.md` (index de la documentation), ajoutés à la PR #67.
+- **Pourquoi** : toute l'équipe doit avoir les mêmes informations au même endroit, dans le dépôt, sans dépendre du poste d'Ilhan.
+- **Comment** : synthèse du Google Doc du module, de l'intranet et des décisions des entrées 02 à 17.
+- **Vérifié** : liens vers le projet GitHub, le journal, le schéma et le sujet présents.
+- **Limites** : ID du compte prd à compléter ; contenu du mid-term non publié par le prof.
+- **Questions possibles** : —
