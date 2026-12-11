@@ -18,3 +18,13 @@ output "github_oidc_provider_arn" {
   description = "ARN du fournisseur d'identité OIDC GitHub Actions"
   value       = aws_iam_openid_connect_provider.github.arn
 }
+
+output "instructor_encrypted_password" {
+  description = "Mot de passe initial du prof, chiffré avec sa clé PGP (base64) : base64 -d | gpg --decrypt"
+  value       = aws_iam_user_login_profile.instructor.encrypted_password
+}
+
+output "instructor_pgp_fingerprint" {
+  description = "Empreinte de la clé PGP utilisée pour chiffrer le mot de passe du prof"
+  value       = aws_iam_user_login_profile.instructor.key_fingerprint
+}

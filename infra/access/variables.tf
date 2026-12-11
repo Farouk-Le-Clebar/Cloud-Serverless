@@ -34,3 +34,11 @@ variable "github_repository" {
     error_message = "github_repository doit être au format owner/repo."
   }
 }
+
+variable "instructor" {
+  type = object({
+    name  = string
+    email = string
+  })
+  description = "Prof : utilisateur IAM en lecture seule ; sa clé PGP publique est dans keys/<name>.gpg"
+}

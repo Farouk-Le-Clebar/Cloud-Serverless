@@ -9,3 +9,5 @@ admins = {
 }
 
 github_repository = "Farouk-Le-Clebar/Cloud-Serverless"
+
+instructor = { name = "kloox", email = "jeremie@jjaouen.com" }
