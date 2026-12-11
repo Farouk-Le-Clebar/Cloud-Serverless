@@ -24,3 +24,11 @@ variable "admins" {
   }))
   description = "Membres de l'équipe administrateurs du compte, indexés par nom d'utilisateur IAM"
 }
+
+variable "instructor" {
+  type = object({
+    name  = string
+    email = string
+  })
+  description = "Prof : utilisateur IAM en lecture seule ; sa clé PGP publique est dans keys/<name>.gpg"
+}

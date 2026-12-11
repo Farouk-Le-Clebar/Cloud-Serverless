@@ -233,3 +233,30 @@ Une entrée par tâche terminée, dans l'ordre chronologique. Sert à expliquer 
 - **Vérifié** : `terraform fmt` et `validate` OK ; à compléter avec les résultats du plan/apply/destroy/apply dev.
 - **Limites** : un seul NAT (si eu-west-3a tombe, les privés de eu-west-3b perdent la sortie) : compromis coût assumé ; pas de Flow Logs ni d'endpoint S3 pour l'instant.
 - **Questions possibles** : « Pourquoi un seul NAT ? » → ~0,05 $/h par NAT, la haute dispo des runners de CI ne le justifie pas. « Pourquoi pas d'IP publique automatique sur les sous-réseaux publics ? » → rien n'y tourne à part le NAT ; les nœuds sont en privé. « Que reste-t-il après destroy ? » → rien de facturable : la pile ne contient que des ressources réseau.
+
+### 23. Point d'étape et accès au projet GitHub (11/12, Ilhan)
+
+- **Quoi** : relecture de ce qui a été fusionné (PR #67, #68, #69), vérification du compte prd et diagnostic de l'accès de Julien et Louis au projet GitHub.
+- **Pourquoi** : Julien et Louis disaient ne pas avoir accès au projet ; il faut aussi confirmer que ce qui est écrit dans le journal correspond à l'état réel des comptes.
+- **Comment** : `gh api` (PR, relectures, signatures), page « Manage access » du projet, `linkProjectV2ToRepository`, `terraform plan` sur prd avec l'utilisateur IAM `ilhan.neuville` (`aws login --profile clouding-prd`), `aws iam` et `aws budgets`.
+- **Vérifié** :
+  - les 12 commits de `main` sont « Verified » ; chaque PR a été approuvée par un autre membre avant fusion ;
+  - Julien et Louis sont « Admin » du projet ; le projet ne peut pas être relié au dépôt : GitHub répond « Only projects owned by the same owner as the repository can be linked » (projet personnel, dépôt d'organisation). Le lien est à sens unique : le projet contient 67 éléments du dépôt (issue #36 et PR #67 comprises), mais le dépôt annonce 0 projet et l'issue #36 n'affiche aucun projet ;
+  - prd : `infra/access` → « No changes » (import des buckets d'état déjà appliqué) ; `infra/foundation` → « 16 to add » (réseau non appliqué sur prd, NAT comprise, comme prévu) ; MFA du root active ; aucun budget ; aucun utilisateur IAM avec MFA ; une clé d'accès longue durée pour `julien.dufaur`.
+- **Limites** :
+  - `.gitignore` contient `*.md` depuis le commit `8642d17` : tout nouveau fichier Markdown est ignoré (`git check-ignore` le confirme pour `docs/contrats.md`) ;
+  - dev : seule `infra/access` a été revérifiée (aucune dérive, voir entrée 24) ; la fondation dev n'a pas été replanifiée ;
+  - entrées 21 et 22 encore « à compléter ».
+- **Questions possibles** : « Comment savez-vous que l'état réel correspond au code ? » → `terraform plan` sans changement sur la pile concernée ; c'est la détection de dérive.
+
+### 24. Accès du prof : utilisateur IAM `kloox` en lecture seule (11/12, Ilhan)
+
+- **Quoi** : dans `infra/access/instructor.tf`, groupe `clouding-instructor` (`ReadOnlyAccess`, `AWSBillingReadOnlyAccess`, `IAMUserChangePassword`) et utilisateur `kloox` (connexion console seulement, aucune clé d'accès), mot de passe initial chiffré avec la clé PGP du prof. Appliqué sur dev ; prd à appliquer par Louis avec le même code.
+- **Pourquoi** : le sujet demande que le prof voie les ressources et la facturation des deux environnements (§1.3, C01 §4.3), avec des identifiants transmis de façon sûre.
+- **Comment** :
+  - clé publique du prof convertie en binaire (`gpg --dearmor`) et versionnée dans `infra/access/keys/kloox.gpg` ; `pgp_key = filebase64(...)` : Terraform ne garde que le mot de passe chiffré, jamais en clair ;
+  - `IAMUserChangePassword` est nécessaire : sans lui, un utilisateur en lecture seule ne peut pas changer le mot de passe initial imposé ;
+  - connexion du CLI dev refaite avec l'utilisateur IAM `ilhan.neuville` (fin de l'usage du root dans le terminal) ; `terraform plan -var-file=dev.tfvars` puis `apply`.
+- **Vérifié** : plan « 7 to add, 0 to change, 0 to destroy » ; « Apply complete! Resources: 7 added » ; `gpg --list-packets` sur le mot de passe chiffré → destinataire `601A5FF51F5B1DFD` (sous-clé de chiffrement du prof) ; `simulate-principal-policy` pour `kloox` : `ec2:DescribeVpcs`, `lambda:ListFunctions`, `ce:GetCostAndUsage` autorisés ; `ec2:CreateVpc`, `iam:CreateUser`, `s3:DeleteBucket` refusés ; `iam:ChangePassword` autorisé sur son propre utilisateur ; aucune clé d'accès.
+- **Limites** : la lecture de la facturation n'est effective qu'une fois « IAM user and role access to Billing information » activé par le root de chaque compte. `ReadOnlyAccess` permet de lire l'état Terraform dans S3, qui contient les mots de passe initiaux de l'équipe (déjà changés, à usage unique). Prd pas encore appliqué.
+- **Questions possibles** : « Comment m'avez-vous transmis mon mot de passe ? » → chiffré par Terraform avec votre clé publique PGP ; seul votre clé privée le déchiffre, et il n'existe en clair nulle part chez nous.
