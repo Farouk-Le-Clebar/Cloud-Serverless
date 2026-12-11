@@ -215,3 +215,12 @@ Une entrée par tâche terminée, dans l'ordre chronologique. Sert à expliquer 
 - **Vérifié** : `Plan: 12 to add, 0 to change, 0 to destroy`, puis `Apply complete! Resources: 12 added, 0 changed, 0 destroyed.` ; le groupe contient les 3 utilisateurs, la politique `AdministratorAccess` est attachée, `PasswordResetRequired` vaut `true` pour les 3 ; la connexion à la console d'un utilisateur IAM fonctionne.
 - **Limites** : les mots de passe initiaux sont en clair dans l'état Terraform (bucket privé et chiffré, mots de passe à usage unique) ; la MFA des utilisateurs IAM n'est pas imposée par une politique.
 - **Questions possibles** : « Pourquoi le bucket d'état n'est-il pas créé par Terraform ? » → Terraform a besoin de son état avant de créer quoi que ce soit : le bucket est donc créé une fois à la main.
+
+### 21. Backend de la fondation et import des buckets d'état (11/12, Julien)
+
+- **Quoi** : `infra/foundation` branché sur le bucket d'état de chaque compte (clé `foundation/terraform.tfstate`, verrou S3 `use_lockfile`) + squelette (versions, variables, tfvars) ; dans `infra/access/state.tf`, les buckets d'état dev et prd et leurs réglages (versioning, blocage d'accès public, chiffrement AES256 + bucket key, SSE-C bloqué) sont importés via des blocs `import {}`, avec `prevent_destroy` sur le bucket. Issue #18.
+- **Pourquoi** : un état par pile dans le même bucket (clés distinctes) ; les buckets créés à la main échappaient à Terraform : aucune détection de dérive, aucune protection contre la suppression. Import dans access car cette pile n'est jamais détruite.
+- **Comment** : nom du bucket calculé `clouding-<env>-tfstate-<account_id>` via `data.aws_caller_identity` ; blocs `import` relus en PR et sans effet une fois l'import fait ; `terraform init -backend-config=backends/<env>.hcl`.
+- **Vérifié** : `terraform fmt` et `terraform validate` OK sur les deux piles ; à compléter : `terraform init` foundation sur dev et prd, `terraform plan` access attendu `4 to import, 0 to add, 0 to change, 0 to destroy`.
+- **Limites** : pas de politique TLS-only ni de cycle de vie des anciennes versions d'état ; l'import doit être appliqué une fois par compte.
+- **Questions possibles** : « Pourquoi ne pas créer le bucket d'état avec Terraform ? » → la pile a besoin de son état avant de créer quoi que ce soit ; on le crée à la main puis on l'importe. « Que se passe-t-il si on lance destroy sur access ? » → `prevent_destroy` fait échouer le plan avant toute suppression.
