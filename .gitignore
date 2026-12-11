@@ -24,3 +24,6 @@ override.tf.json
 .DS_Store
 node_modules/
 Cloud Native_ DevOps, IaC & Serverless.pdf
+
+# Archives générées par le module Lambda
+.build/
