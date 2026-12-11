@@ -149,7 +149,7 @@ Le détail de chaque décision, avec les questions probables du jury, est dans l
 ## Comptes et accès
 
 - **AWS dev** : compte `206919231379`, connexion https://clouding-cloudnative-dev.signin.aws.amazon.com/console.
-- **AWS prd** : connexion https://clouding-cloudnative-prd.signin.aws.amazon.com/console. ID à ajouter ici et dans `infra/access/backends/prd.hcl`.
+- **AWS prd** : compte `306618892472`, connexion https://clouding-cloudnative-prd.signin.aws.amazon.com/console.
 - **État Terraform** : bucket `clouding-<env>-tfstate-<ID du compte>`, une clé par pile (`access/`, `foundation/`, …).
 - **Profils CLI** : `clouding-dev` et `clouding-prd`, ouverts par `aws login --profile <profil>`.
 - **Prof** : @Kloox a accès au dépôt. Son accès AWS (lecture seule, mot de passe chiffré avec sa clé PGP d'empreinte `7945 8AF8 9147 89FF 0B1F E206 6112 D9BA 2A84 BE7B`) est prévu dans l'issue #35.
