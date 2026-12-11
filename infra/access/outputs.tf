@@ -8,3 +8,13 @@ output "initial_passwords" {
   value       = { for name, profile in aws_iam_user_login_profile.admin : name => profile.password }
   sensitive   = true
 }
+
+output "instructor_encrypted_password" {
+  description = "Mot de passe initial du prof, chiffré avec sa clé PGP (base64) : base64 -d | gpg --decrypt"
+  value       = aws_iam_user_login_profile.instructor.encrypted_password
+}
+
+output "instructor_pgp_fingerprint" {
+  description = "Empreinte de la clé PGP utilisée pour chiffrer le mot de passe du prof"
+  value       = aws_iam_user_login_profile.instructor.key_fingerprint
+}
