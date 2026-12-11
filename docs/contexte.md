@@ -1,6 +1,6 @@
 # Contexte du projet
 
-Tout ce qu'il faut savoir sur le projet en un seul endroit : le sujet, les dates, ce qui est attendu, nos choix et comment on travaille. L'avancement est dans le [projet GitHub](https://github.com/users/IlhanTech/projects/1) ; ce qui a été fait, et pourquoi, est dans le [journal de soutenance](journal.md).
+Tout ce qu'il faut savoir sur le projet en un seul endroit : le sujet, les dates, ce qui est attendu, nos choix et comment on travaille. L'avancement est dans le [projet GitHub](https://github.com/orgs/Farouk-Le-Clebar/projects/2) ; ce qui a été fait, et pourquoi, est dans le [journal de soutenance](journal.md).
 
 ## En bref
 
@@ -157,7 +157,7 @@ Le détail de chaque décision, avec les questions probables du jury, est dans l
 
 ## Comment on travaille
 
-- **Une tâche = une issue = une branche `feature/<numéro>-<sujet>` = une PR** avec `Closes #<numéro>`. Toutes les tâches sont dans le [projet GitHub](https://github.com/users/IlhanTech/projects/1).
+- **Une tâche = une issue = une branche `feature/<numéro>-<sujet>` = une PR** avec `Closes #<numéro>`. Toutes les tâches sont dans le [projet GitHub](https://github.com/orgs/Farouk-Le-Clebar/projects/2), relié au dépôt (onglet Projects).
 - **Responsables** :
   - partie 1, fondation et DevOps : **Julien** ;
   - partie 2, backend serverless : **Louis** ;
@@ -182,5 +182,5 @@ Le détail de chaque décision, avec les questions probables du jury, est dans l
 
 - Intranet : [module G-CLO-900](https://my.epitech.eu/units/2026/G-CLO-900/PAR-2), [projet Cloud & Serverless](https://my.epitech.eu/units/2026/G-CLO-900/PAR-2/projects/5667).
 - Sujet : [Google Doc](https://docs.google.com/document/d/1Tjl24_CwFHl3e4CMm0QVWkvEHeu2o5ur5St1jCW1S1k/edit).
-- Projet GitHub : https://github.com/users/IlhanTech/projects/1.
+- Projet GitHub : https://github.com/orgs/Farouk-Le-Clebar/projects/2.
 - Dans ce dossier : [journal de soutenance](journal.md), [schéma d'architecture](architecture.md).
