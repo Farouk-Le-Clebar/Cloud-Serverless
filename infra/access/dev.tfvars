@@ -7,3 +7,5 @@ admins = {
   "louis.huguet"   = { email = "louis.huguet@bagn.at" }
   "julien.dufaur"  = { email = "julien.dufaur@epitech.eu" }
 }
+
+github_repository = "Farouk-Le-Clebar/Cloud-Serverless"

@@ -8,3 +8,13 @@ output "initial_passwords" {
   value       = { for name, profile in aws_iam_user_login_profile.admin : name => profile.password }
   sensitive   = true
 }
+
+output "github_deployer_role_arn" {
+  description = "ARN du rôle assumé par GitHub Actions (OIDC) pour déployer les piles"
+  value       = aws_iam_role.github_deployer.arn
+}
+
+output "github_oidc_provider_arn" {
+  description = "ARN du fournisseur d'identité OIDC GitHub Actions"
+  value       = aws_iam_openid_connect_provider.github.arn
+}

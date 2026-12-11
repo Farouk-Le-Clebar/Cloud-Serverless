@@ -6,6 +6,21 @@ Chaque environnement a son VPC `clouding-<env>-vpc` (dev `10.0.0.0/16`, prd `10.
 
 L'application serverless (Lambda, API Gateway, DynamoDB, S3) n'utilise pas le VPC.
 
+## Accès CI (OIDC)
+
+GitHub Actions s'authentifie sans clé : il présente un jeton OIDC à STS (`AssumeRoleWithWebIdentity`) et obtient le rôle `clouding-<env>-github-deployer` (un par compte, créé par la pile access). Ce rôle n'a que les droits des piles déjà écrites (aujourd'hui : réseau de foundation et son state) ; chaque nouvelle brique ajoute ses droits dans sa PR.
+
+```mermaid
+flowchart LR
+    GH["GitHub Actions<br/>environnement dev ou prd"]
+    STS["AWS STS<br/>AssumeRoleWithWebIdentity"]
+    Role["Rôle clouding-env-github-deployer"]
+    Piles["Piles foundation<br/>et serverless"]
+    GH -->|"jeton OIDC"| STS
+    STS -->|"identifiants courts"| Role
+    Role --> Piles
+```
+
 ```mermaid
 flowchart TB
     Internet(("Internet"))

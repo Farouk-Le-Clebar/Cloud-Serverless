@@ -1,0 +1,31 @@
+name: aws-oidc-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  whoami:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    environment: ${{ matrix.env }}
+    timeout-minutes: 5
+    concurrency:
+      group: aws-oidc-check-${{ matrix.env }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, prd]
+    steps:
+      - name: Assume le rôle github-deployer par OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gh-${{ github.run_id }}
+
+      - name: Identité AWS
+        run: aws sts get-caller-identity

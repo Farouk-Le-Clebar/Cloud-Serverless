@@ -24,3 +24,13 @@ variable "admins" {
   }))
   description = "Membres de l'équipe administrateurs du compte, indexés par nom d'utilisateur IAM"
 }
+
+variable "github_repository" {
+  type        = string
+  description = "Dépôt GitHub autorisé à assumer le rôle de déploiement, au format owner/repo"
+
+  validation {
+    condition     = can(regex("^[^/]+/[^/]+$", var.github_repository))
+    error_message = "github_repository doit être au format owner/repo."
+  }
+}
