@@ -206,3 +206,12 @@ Une entrée par tâche terminée, dans l'ordre chronologique. Sert à expliquer 
 - **Vérifié** : liens vers le projet GitHub, le journal, le schéma et le sujet présents.
 - **Limites** : ID du compte prd à compléter ; contenu du mid-term non publié par le prof.
 - **Questions possibles** : —
+
+### 20. Compte prd : accès IAM et état Terraform (10/12, Louis)
+
+- **Quoi** : même configuration que sur dev, appliquée au compte prd `306618892472` : bucket S3 d'état, pile `infra/access` (alias `clouding-cloudnative-prd`, groupe `clouding-admins`, 3 utilisateurs IAM), fichier `infra/access/backends/prd.hcl`.
+- **Pourquoi** : chacun de nous se connecte à la prd avec son utilisateur IAM, sans passer par le root ; le bucket d'état est nécessaire avant toute autre pile.
+- **Comment** : `aws login --profile clouding-prd`, bucket `clouding-prd-tfstate-306618892472` créé à la main (versioning, accès public bloqué, chiffrement AES256), puis `terraform init -reconfigure -backend-config=backends/prd.hcl`, `plan`, `apply`. Mots de passe initiaux transmis en message privé.
+- **Vérifié** : `Plan: 12 to add, 0 to change, 0 to destroy`, puis `Apply complete! Resources: 12 added, 0 changed, 0 destroyed.` ; le groupe contient les 3 utilisateurs, la politique `AdministratorAccess` est attachée, `PasswordResetRequired` vaut `true` pour les 3 ; la connexion à la console d'un utilisateur IAM fonctionne.
+- **Limites** : les mots de passe initiaux sont en clair dans l'état Terraform (bucket privé et chiffré, mots de passe à usage unique) ; la MFA des utilisateurs IAM n'est pas imposée par une politique.
+- **Questions possibles** : « Pourquoi le bucket d'état n'est-il pas créé par Terraform ? » → Terraform a besoin de son état avant de créer quoi que ce soit : le bucket est donc créé une fois à la main.
