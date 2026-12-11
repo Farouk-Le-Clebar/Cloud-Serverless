@@ -224,3 +224,12 @@ Une entrée par tâche terminée, dans l'ordre chronologique. Sert à expliquer 
 - **Vérifié** : `terraform fmt` et `terraform validate` OK sur les deux piles ; à compléter : `terraform init` foundation sur dev et prd, `terraform plan` access attendu `4 to import, 0 to add, 0 to change, 0 to destroy`.
 - **Limites** : pas de politique TLS-only ni de cycle de vie des anciennes versions d'état ; l'import doit être appliqué une fois par compte.
 - **Questions possibles** : « Pourquoi ne pas créer le bucket d'état avec Terraform ? » → la pile a besoin de son état avant de créer quoi que ce soit ; on le crée à la main puis on l'importe. « Que se passe-t-il si on lance destroy sur access ? » → `prevent_destroy` fait échouer le plan avant toute suppression.
+
+### 22. Réseau de la fondation : VPC sur 2 zones, NAT en prd (11/12, Julien)
+
+- **Quoi** : `infra/foundation/network.tf` : VPC, IGW, sous-réseaux publics /24 et privés /20 sur eu-west-3a et eu-west-3b, tables de routage, NAT Gateway unique activée par `enable_nat` (prd). CIDR dev 10.0.0.0/16, prd 10.1.0.0/16 ; tags EKS sur les sous-réseaux. Issue #19.
+- **Pourquoi** : sujet §2.1 (réseau, NAT/egress, routage du cluster) ; les nœuds EKS des runners en privé sortent par le NAT ; NAT seulement en prd car c'est la seule ressource réseau payante et rien ne tourne dans le VPC sur dev ; /20 en privé car le CNI VPC d'EKS donne une IP du VPC à chaque pod ; CIDR distincts pour pouvoir relier les VPC un jour sans conflit.
+- **Comment** : ressources natives (pas de module communautaire) en `for_each` sur une map zone → CIDR ; `count = var.enable_nat ? 1 : 0` pour EIP, NAT et route privée ; workflow `init` → `fmt` → `validate` → `plan` → `apply` → `destroy` → `apply` sur dev.
+- **Vérifié** : `terraform fmt` et `validate` OK ; à compléter avec les résultats du plan/apply/destroy/apply dev.
+- **Limites** : un seul NAT (si eu-west-3a tombe, les privés de eu-west-3b perdent la sortie) : compromis coût assumé ; pas de Flow Logs ni d'endpoint S3 pour l'instant.
+- **Questions possibles** : « Pourquoi un seul NAT ? » → ~0,05 $/h par NAT, la haute dispo des runners de CI ne le justifie pas. « Pourquoi pas d'IP publique automatique sur les sous-réseaux publics ? » → rien n'y tourne à part le NAT ; les nœuds sont en privé. « Que reste-t-il après destroy ? » → rien de facturable : la pile ne contient que des ressources réseau.
