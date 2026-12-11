@@ -1,0 +1,24 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Secrets et identifiants
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+.env
+.env.*
+*.pem
+*.key
+
+# Divers
+.DS_Store
+node_modules/

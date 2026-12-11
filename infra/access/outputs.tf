@@ -1,0 +1,10 @@
+output "console_url" {
+  description = "URL de connexion à la console pour les utilisateurs IAM"
+  value       = "https://${aws_iam_account_alias.this.account_alias}.signin.aws.amazon.com/console"
+}
+
+output "initial_passwords" {
+  description = "Mots de passe initiaux, à transmettre par un canal privé ; changés à la première connexion"
+  value       = { for name, profile in aws_iam_user_login_profile.admin : name => profile.password }
+  sensitive   = true
+}
